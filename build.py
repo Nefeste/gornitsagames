@@ -137,15 +137,23 @@ ver = {name: hashlib.sha256((root / "site" / "assets" / name).read_bytes()).hexd
 
 
 def house():
-    """Схема вышивки в src/house.txt. По одному контуру на нить, без скрипта и сторонних картинок."""
-    rows = (root / "src/house.txt").read_text().splitlines()
-    paths = []
-    for key, thread in (("g", "spruce"), ("r", "kumach"), ("y", "flax")):
-        stitches = "".join(f"M{x * 10 + 2} {y * 10 + 2}l6 6m0-6l-6 6"
-                           for y, row in enumerate(rows) for x, cell in enumerate(row) if cell == key)
-        paths.append(f'<path stroke="var(--{thread})" d="{stitches}"/>')
-    return (f'<svg viewBox="0 0 {len(rows[0]) * 10} {len(rows) * 10}" aria-hidden="true" '
-            'fill="none" stroke-width="3.4" stroke-linecap="round">' + "".join(paths) + "</svg>")
+    """Общие стежки двух вышивок рисуем один раз. Тему выбирает site.js по местной дате."""
+    plain, winter = [(root / "src" / name).read_text().splitlines() for name in ("house.txt", "house-winter.txt")]
+    width = len(plain[0])
+    if len(plain) != len(winter) or any(len(row) != width or set(row) - set(".grys") for row in plain + winter):
+        raise ValueError("Проверьте размеры и обозначения нитей в src/house*.txt")
+    threads = {"g": "spruce", "r": "kumach", "y": "flax", "s": "snow"}
+    paths = {}
+    for y, (a, b) in enumerate(zip(plain, winter)):
+        for x, (normal, holiday) in enumerate(zip(a, b)):
+            layers = [("", normal)] if normal == holiday else [("ordinary", normal), ("festive", holiday)]
+            for layer, key in layers:
+                if key != ".":
+                    paths.setdefault((layer, threads[key]), []).append(f"M{x*10+2} {y*10+2}l6 6m0-6l-6 6")
+    art = "".join(f'<path class="{layer}" stroke="var(--{thread})" d="{"".join(parts)}"/>'
+                  for (layer, thread), parts in paths.items())
+    return (f'<svg viewBox="0 0 {width*10} {len(plain)*10}" aria-hidden="true" '
+            'fill="none" stroke-width="3.4" stroke-linecap="round">' + art + "</svg>")
 
 
 def write(name, html):

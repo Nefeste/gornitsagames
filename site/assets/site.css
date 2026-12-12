@@ -272,6 +272,14 @@ main > .hero:first-child { margin-top: calc(-1 * var(--pill-space)); padding-top
   .site-header.has-menu.is-open .nav a { transition-delay: 0s; }
 }
 
+/* Зимняя вышивка до 10 января 2027 включительно. Снег — светлая еловая нить. */
+html:not(.winter) .festive, .winter .ordinary { display: none; }
+.winter .house {
+  --snow: color-mix(in srgb, var(--spruce) 55%, var(--paper));
+  --snow: light-dark(color-mix(in srgb, var(--spruce) 55%, var(--paper)), color-mix(in srgb, var(--spruce) 32%, var(--ink)));
+}
+.winter .hero .eyebrow { color: var(--spruce); }
+
 /* ---------- Первый экран ---------- */
 /* Свет из окна: мягкое пятно бумаги за домом, без картинок и узора под текстом */
 .hero { position: relative; isolation: isolate; overflow: hidden; }

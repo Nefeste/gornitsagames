@@ -151,9 +151,16 @@
     ".x.x...xox...x.x.",
     "..x.....x.....x.."
   ];
-  function buildBand(svg) {
+  var WINTER_BAND = [
+    "...x.....x.x.x.....x....",
+    "..ooo.....xxx.....xxx...",
+    "...o.....xxoxx...xx.xx..",
+    ".ooooo....xxx.....xxx...",
+    "...o.....x.x.x.....x...."
+  ];
+  function buildBand(svg, pattern) {
     var ns = "http://www.w3.org/2000/svg";
-    var cols = BAND[0].length - 1, rows = BAND.length, s = 6;
+    var cols = pattern[0].length - 1, rows = pattern.length, s = 6;
     var id = "band-" + Math.random().toString(36).slice(2, 8);
     var defs = document.createElementNS(ns, "defs");
     var pat = document.createElementNS(ns, "pattern");
@@ -163,7 +170,7 @@
     pat.setAttribute("patternUnits", "userSpaceOnUse");
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        var ch = BAND[r][c];
+        var ch = pattern[r][c];
         if (ch === ".") continue;
         var x = c * s, y = r * s;
         var g = document.createElementNS(ns, "path");
@@ -183,6 +190,30 @@
     rect.setAttribute("y", "2");
     rect.setAttribute("fill", "url(#" + id + ")");
     svg.appendChild(rect);
+  }
+
+  // По местной дате посетителя, включая 10 января. Долгую паузу разбиваем на сутки:
+  // браузер не принимает таймеры дольше примерно 25 дней.
+  function season() {
+    var start = new Date(2026, 11, 12), end = new Date(2027, 0, 11);
+    var timer, previous;
+    function update() {
+      clearTimeout(timer);
+      var now = new Date();
+      var winter = now >= start && now < end;
+      if (previous !== winter) {
+        previous = winter;
+        document.documentElement.classList.toggle("winter", winter);
+        document.querySelectorAll("svg.band").forEach(function (svg) {
+          svg.replaceChildren();
+          buildBand(svg, winter ? WINTER_BAND : BAND);
+        });
+      }
+      if (now < end) timer = setTimeout(update, Math.min(86400000, (winter ? end : start) - now));
+    }
+    update();
+    window.addEventListener("pageshow", update);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) update(); });
   }
 
   function buildCopy(btn) {
@@ -628,7 +659,7 @@
     vkPlayers();
     var hoop = document.getElementById("hoop");
     if (hoop) setupHoop(hoop);
-    document.querySelectorAll("svg.band").forEach(buildBand);
+    season();
     document.querySelectorAll("[data-copy]").forEach(buildCopy);
     document.querySelectorAll("form[data-join]").forEach(buildJoin);
     if (document.querySelector("[data-token]")) {
