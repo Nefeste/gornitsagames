@@ -136,6 +136,18 @@ def url(name):
 ver = {name: hashlib.sha256((root / "site" / "assets" / name).read_bytes()).hexdigest()[:8] for name in ("site.css", "site.js", "brand.css")}
 
 
+def house():
+    """Схема вышивки в src/house.txt. По одному контуру на нить, без скрипта и сторонних картинок."""
+    rows = (root / "src/house.txt").read_text().splitlines()
+    paths = []
+    for key, thread in (("g", "spruce"), ("r", "kumach"), ("y", "flax")):
+        stitches = "".join(f"M{x * 10 + 2} {y * 10 + 2}l6 6m0-6l-6 6"
+                           for y, row in enumerate(rows) for x, cell in enumerate(row) if cell == key)
+        paths.append(f'<path stroke="var(--{thread})" d="{stitches}"/>')
+    return (f'<svg viewBox="0 0 {len(rows[0]) * 10} {len(rows) * 10}" aria-hidden="true" '
+            'fill="none" stroke-width="3.4" stroke-linecap="round">' + "".join(paths) + "</svg>")
+
+
 def write(name, html):
     html = re.sub(r'(assets/((?:site|brand)\.(?:css|js)))"', lambda m: f'{m.group(1)}?v={ver[m.group(2)]}"', html)
     out = root / "site" / name
@@ -167,6 +179,7 @@ for name, (key, base, lang, pair) in pages.items():
         html = html.replace("</head>", partials.studio_ld(lang) + "\n</head>", 1)
     # путь к игре: кнопка RuStore и запись в тест в карточках, QR, «Скачать» и другие игры на страницах игр
     if key == "home":
+        html = html.replace("{{HOUSE}}", house())
         html = promo.cards(html, lang, GO, partials.TELEGRAM, partials.VK)
     if key == "games" and name.endswith("/index.html"):
         html = promo.game_page(html, name.split("/")[-2], lang, GO, GAMES[lang], partials.TELEGRAM, partials.VK)

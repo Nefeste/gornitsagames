@@ -48,9 +48,11 @@ def qr_block(slug, name, lang):
 
 
 def cards(page, lang, go, tg, vk):
-    """Главная: низ каждой карточки игры — действие. Вышла — кнопка RuStore, в работе — запись в тест."""
+    """Главная: значки вышедших игр и действия в карточках. Вышла — кнопка RuStore, в работе — запись в тест."""
     t = T[lang]
     pre = "/en/" if lang == "en" else ""
+
+    index = []
 
     def card(m):
         slug, block = m.group(1), m.group(2)
@@ -60,16 +62,22 @@ def cards(page, lang, go, tg, vk):
             return m.group(0)
         rows = [l for l in links.group(2).split("\n") if "rustore.ru/" not in l]
         store = go.get(slug, "")
+        get = ""
         if 'status-live' in block and "rustore.ru/" in store:
+            index.append(f'        <a href="{pre}{slug}/"><img src="/assets/games/{slug}-icon.webp" '
+                         f'width="192" height="192" alt="">{html.escape(name)}</a>')
             get = ('          <div class="game-get">\n            '
                    + BADGE.format(url=store, alt=attr(t["badge"].format(name=name)), lazy=' loading="lazy"') + "\n          </div>\n")
         else:
-            get = ""
             rows.append(f'            <a href="{pre}{t["testers"]}">{t["test"]}</a>')
-        new = get + "          " + links.group(1) + "\n".join(rows) + links.group(3)
-        return m.group(0).replace("          " + links.group(0), new, 1)
+        new = links.group(1) + "\n".join(rows) + links.group(3)
+        result = m.group(0).replace(links.group(0), new, 1)
+        if get:
+            result = result.replace("</h3>", "</h3>\n" + get.rstrip(), 1)
+        return result
 
     page = re.sub(r"<!-- game:([a-z0-9-]+) [^>]*-->(.*?)<!-- /game:\1 -->", card, page, flags=re.S)
+    page = page.replace("{{GAME_INDEX}}", "\n".join(index))
     # Вышедшие игры — первой сеткой, игры в разработке — второй: порядок внутри задаёт src/index.html,
     # а в какую сетку идёт карточка — её статус, так что вышедшая игра переедет наверх сама.
     soon = [m.group(0) for m in re.finditer(r"        <!-- game:([a-z0-9-]+) [^>]*-->.*?<!-- /game:\1 -->\n", page, re.S)

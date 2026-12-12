@@ -45,7 +45,6 @@
     copy: "Copy", copied: "Copied", selected: "Selected — press Ctrl+C",
     zoom: "Screenshot", close: "Close", prev: "Previous screenshot", next: "Next screenshot",
     bigger: "Actual size", fit: "Fit to screen", of: " of ",
-    hoop: "Try the cross-stitch demo",
     join: { subject: "Closed test", game: "Game", phone: "Phone", android: "Android", vkid: "VK ID",
             fill: "Fill in the phone model, Android version and VK ID.", opened: "If your mail app didn’t open, copy the text and send it to qa@gornitsa.games.",
             copied: "Copied. Paste it into an email to qa@gornitsa.games." }
@@ -58,7 +57,6 @@
     copy: "Скопировать", copied: "Скопировано", selected: "Выделено, нажмите Ctrl+C",
     zoom: "Снимок экрана", close: "Закрыть", prev: "Предыдущий снимок", next: "Следующий снимок",
     bigger: "Исходный размер", fit: "Вписать в экран", of: " из ",
-    hoop: "Вышить узор-пример",
     join: { subject: "Закрытый тест", game: "Игра", phone: "Телефон", android: "Android", vkid: "VK ID",
             fill: "Заполните модель телефона, версию Android и VK ID.", opened: "Если почта не открылась, скопируйте текст и отправьте его на qa@gornitsa.games.",
             copied: "Скопировано. Вставьте в письмо на qa@gornitsa.games." }
@@ -77,15 +75,14 @@
     for (var r = 0; r < N; r++) {
       for (var c = 0; c < N; c++) {
         var v = motif(r, c);
-        var cell = document.createElement("button");
-        cell.type = "button";
+        var numbered = v && rnd() < 0.2;
+        var cell = document.createElement(numbered ? "button" : "span");
         cell.className = "cell";
-        cell.tabIndex = -1;
         if (v) {
-          if (rnd() < 0.2) {
+          if (numbered) {
+            cell.type = "button";
             cell.dataset.num = String(v);
             cell.textContent = String(v);
-            cell.tabIndex = 0;
             cell.setAttribute("aria-label", T.cell(r + 1, c + 1, v));
             remaining++;
           } else {
@@ -112,6 +109,7 @@
 
     function select(v) {
       current = v;
+      if (note && remaining) note.textContent = T.pick;
       buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.thread) === v)); });
     }
     buttons.forEach(function (b) {
@@ -130,11 +128,15 @@
         if (note) note.textContent = T.wrong(v);
         return;
       }
-      delete cell.dataset.num;
-      cell.textContent = "";
-      cell.tabIndex = -1;
-      cell.setAttribute("aria-hidden", "true");
-      cell.className = "cell st pop c" + v;
+      var stitch = document.createElement("span");
+      stitch.className = "cell st pop c" + v;
+      stitch.setAttribute("aria-hidden", "true");
+      var focused = cell.matches(":focus-visible");
+      cell.replaceWith(stitch);
+      if (focused) {
+        var next = grid.querySelector('[data-num="' + current + '"]');
+        (next || root.querySelector('.thread[aria-pressed="true"]')).focus();
+      }
       remaining--;
       if (note && remaining > 0) note.textContent = T.pick;
       update();
@@ -399,32 +401,33 @@
     });
   }
 
-  // На телефоне узор-пример на главной свёрнут в кнопку под первым экраном: так игры ближе.
-  // Ссылка на #hoop (карточка «Узоров») и кнопка его разворачивают.
-  function foldHoop(hoop) {
-    if (!window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
-    var actions = document.querySelector(".hero .actions");
-    if (!actions) return;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-ghost hoop-open";
-    btn.textContent = T.hoop;
-    btn.setAttribute("aria-controls", hoop.id);
-    btn.setAttribute("aria-expanded", "false");
-    actions.insertAdjacentElement("afterend", btn);
-    hoop.classList.add("is-folded");
-    function unfold(scroll) {
-      hoop.classList.remove("is-folded");
-      btn.hidden = true;
-      btn.setAttribute("aria-expanded", "true");
-      if (scroll) hoop.scrollIntoView({ block: "start" });
+  // Пяльцы открываются и из карточки «Узоров». Сохраняем стежки между открытиями.
+  function setupHoop(hoop) {
+    var btn = document.querySelector(".hoop-open");
+    if (!btn || !hoop.showModal) return;
+    function open() {
+      if (!hoop.querySelector(".cell")) buildCanvas(hoop);
+      if (!hoop.open) hoop.showModal();
     }
-    btn.addEventListener("click", function () { unfold(true); });
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest('a[href$="#' + hoop.id + '"]');
-      if (a && hoop.classList.contains("is-folded")) { e.preventDefault(); unfold(true); history.replaceState(null, "", "#" + hoop.id); }
+    btn.hidden = false;
+    document.documentElement.classList.add("has-hoop");
+    btn.addEventListener("click", open);
+    document.querySelectorAll('a[href="#hoop"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        open();
+      });
     });
-    if (location.hash === "#" + hoop.id) unfold(true);
+    function followHash() {
+      if (location.hash === "#hoop") open();
+      else if (hoop.open) hoop.close();
+    }
+    hoop.addEventListener("close", function () {
+      if (location.hash === "#hoop") history.replaceState(history.state, "", location.pathname + location.search);
+    });
+    window.addEventListener("hashchange", followHash);
+    followHash();
   }
 
   // Шторка перед снимками «Анамнеза»: ответ «Мне есть 16» помнит этот браузер; без хранилища — спросит снова.
@@ -624,8 +627,7 @@
     loops();
     vkPlayers();
     var hoop = document.getElementById("hoop");
-    if (hoop) foldHoop(hoop);
-    document.querySelectorAll("[data-hoop]").forEach(buildCanvas);
+    if (hoop) setupHoop(hoop);
     document.querySelectorAll("svg.band").forEach(buildBand);
     document.querySelectorAll("[data-copy]").forEach(buildCopy);
     document.querySelectorAll("form[data-join]").forEach(buildJoin);
