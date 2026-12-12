@@ -273,7 +273,7 @@ main > .hero:first-child { margin-top: calc(-1 * var(--pill-space)); padding-top
 }
 
 /* ---------- Первый экран ---------- */
-/* Свет из окна: мягкое пятно бумаги за пяльцами, без картинок и узора под текстом */
+/* Свет из окна: мягкое пятно бумаги за домом, без картинок и узора под текстом */
 .hero { position: relative; isolation: isolate; overflow: hidden; }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -283,13 +283,13 @@ main > .hero:first-child { margin-top: calc(-1 * var(--pill-space)); padding-top
 }
 .hero .wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
   gap: clamp(32px, 5vw, 64px);
   align-items: center;
-  padding-block: clamp(40px, 7vw, 80px) clamp(40px, 6vw, 64px);
+  padding-block: clamp(32px, 5vw, 64px);
 }
-.hero-copy { display: grid; gap: 24px; }
-.hero h1 { font-size: var(--step-4); letter-spacing: -0.005em; }
+.hero-copy { display: grid; gap: 24px; container-type: inline-size; }
+.hero h1 { font-size: var(--step-4); font-size: clamp(var(--step-3), 12.4cqi, var(--step-4)); letter-spacing: -0.005em; }
 .hero h1 em { font-style: normal; color: var(--kumach); }
 .lead { font-size: var(--step-1); line-height: 1.5; color: var(--ink-soft); max-width: 34rem; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -317,25 +317,45 @@ main > .hero:first-child { margin-top: calc(-1 * var(--pill-space)); padding-top
 .store-badge img { display: block; width: auto; height: 48px; }
 .store-badge:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
-/* Появление первого экрана: строки поднимаются одна за другой, пяльцы — следом.
+/* Появление первого экрана: строки поднимаются одна за другой, дом — следом.
    Чистый CSS — без скрипта страница просто стоит на месте. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy > *, .hero .hoop, .doc-head > *, .game-hero, .game-cover, .crumbs {
+  .hero-copy > *, .hero .house, .doc-head > *, .game-hero, .game-cover, .crumbs {
     animation: rise var(--t-slow) var(--ease) both;
   }
   .hero-copy > :nth-child(2), .doc-head > :nth-child(2) { animation-delay: 70ms; }
   .hero-copy > :nth-child(3), .doc-head > :nth-child(3) { animation-delay: 140ms; }
   .hero-copy > :nth-child(4), .doc-head > :nth-child(4) { animation-delay: 210ms; }
   .hero-copy > :nth-child(5), .doc-head > :nth-child(5) { animation-delay: 280ms; }
-  .hero .hoop { animation-delay: 160ms; animation-duration: 700ms; }
+  .hero .house { animation-delay: 160ms; animation-duration: 700ms; }
   .game-hero { animation-delay: 80ms; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 
 /* ---------- Канва: раскраска по номерам ---------- */
+.house { display: grid; justify-items: center; align-content: center; gap: 8px; }
+.house > svg { display: block; width: 100%; height: auto; }
+.hoop-open {
+  background: none; border: 0; min-height: 48px; padding: 0 16px;
+  font: 500 var(--step-0)/1.4 var(--body); color: var(--ink); cursor: pointer;
+  text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--line);
+  transition: color var(--t) var(--ease), transform var(--t-move) var(--ease);
+}
+.hoop-open:not([hidden]) { display: inline-flex; align-items: center; gap: 8px; }
+.hoop-open svg { color: var(--kumach); }
+.hoop-open:hover { color: var(--kumach); text-decoration-color: currentColor; }
+.hoop-open:active { transform: translateY(1px); }
+.hoop:not([open]), html:not(.has-hoop) a[href="#hoop"] { display: none; }
+html:has(.hoop[open]) { overflow: hidden; }
+.hoop::backdrop { background: rgb(0 0 0 / .55); }
+.hoop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hoop-head h2 { font-size: var(--step-1); }
+.hoop-head .btn { padding-inline: 12px; }
 .hoop {
-  margin: 0;  /* у <figure> в браузере свои поля 1em 40px — пяльцы были уже своей колонки */
-  display: grid; gap: 16px;
+  width: min(500px, 100% - 16px);
+  max-width: none; max-height: calc(100% - 16px);
+  display: grid; gap: 16px; grid-auto-rows: max-content;
+  color: var(--ink); overscroll-behavior: contain;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
@@ -359,7 +379,7 @@ main > .hero:first-child { margin-top: calc(-1 * var(--pill-space)); padding-top
   appearance: none; border: 0; padding: 0; margin: 0;
   background: radial-gradient(circle at 50% 50%, var(--cell) 0 22%, transparent 26%);
   border-radius: 1px;
-  font: 600 clamp(8px, 1.1vw, 11px)/1 var(--body);
+  font: 600 var(--step--1)/1 var(--body);
   color: var(--ink-soft);
   cursor: default;
 }
@@ -399,13 +419,11 @@ main > .hero:first-child { margin-top: calc(-1 * var(--pill-space)); padding-top
 }
 .thread:hover { border-color: var(--ink-soft); background: var(--linen); }
 .thread:active { transform: scale(.97); }
-.thread .swatch { width: 20px; height: 20px; border-radius: 50%; background: var(--sw); display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--paper); box-shadow: inset 0 1px 1px rgb(255 255 255 / .25), 0 1px 2px rgb(0 0 0 / .12); }
+.thread .swatch { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--sw); display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--paper); box-shadow: inset 0 1px 1px rgb(255 255 255 / .25), 0 1px 2px rgb(0 0 0 / .12); }
+.thread[data-thread="3"] .swatch { color: light-dark(var(--ink), var(--paper)); }
 .thread[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper); }
 .hoop-note { font-size: var(--step--1); color: var(--ink-soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .hoop-note strong { color: var(--ink); font-weight: 600; }
-.hoop-open { display: none; }
-@media (max-width: 640px) { .hoop-open { display: inline-flex; justify-self: start; } }
-
 /* ---------- Рушник (орнаментальная полоса) ---------- */
 .band { display: block; width: 100%; height: 34px; color: var(--kumach); }
 .band-wrap { border-block: 1px solid var(--line); background: var(--paper); padding-block: 12px; }
@@ -424,6 +442,39 @@ h2.eyebrow { font-family: var(--body); }
 /* Поверхности: бумага с тонкой линией; ниже — один светлый пиксель и мягкая тень от стола */
 .card, .game, .contact, .press-game, .wallpaper, .game-facts, .swatch-card, .brand-tile, details.veil > summary, .table-wrap {
   box-shadow: var(--shadow-rest), var(--sheen);
+}
+
+#games { padding-top: clamp(32px, 4vw, 48px); }
+.catalog-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; }
+.catalog-head h2 { font-size: var(--step-3); }
+.catalog-head p { color: var(--ink-soft); }
+.game-index {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 16px 8px; margin: 24px 0 40px;
+}
+.game-index a {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  border-radius: var(--radius-card); text-align: center; text-decoration: none;
+  color: var(--ink); font-size: var(--step-0); line-height: 1.35; font-weight: 500;
+}
+.game-index img {
+  width: 80px; height: auto; border-radius: var(--radius-card); box-shadow: var(--shadow-rest);
+  transition: transform var(--t-move) var(--ease), box-shadow var(--t-move) var(--ease);
+}
+.game-index a:is(:hover,:focus-visible) { color: var(--kumach); }
+.game-index a:is(:hover,:focus-visible) img { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.game-index a:active img { transform: translateY(1px); box-shadow: var(--shadow-press); }
+@media (max-width: 940px) {
+  .game-index { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .game-index { margin: 16px 0 24px; }
+  .game-index a { font-size: var(--step--1); gap: 8px; overflow-wrap: anywhere; }
+  .game-index img { width: min(100%, 64px); }
+  .catalog-head p { font-size: var(--step--1); }
+}
+@media (max-width: 359px) {
+  .game-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -874,13 +925,18 @@ details.faq .answer { display: grid; gap: 12px; padding-bottom: 16px; color: var
 @media print { html.js .reveal { opacity: 1 !important; transform: none !important; } }
 
 /* ---------- Адаптив ---------- */
+@media (min-width: 901px) and (max-height: 820px) {
+  .hero .wrap { padding-block: 32px; }
+  .hero-copy { gap: 16px; }
+  #games { padding-top: 32px; }
+}
 @media (max-width: 900px) {
   .hero .wrap, .about, .contact { grid-template-columns: minmax(0, 1fr); }
   .values, .promises, .specimens { grid-template-columns: minmax(0, 1fr); }
   .brand-tiles, .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .games, .games-planned { grid-template-columns: minmax(0, 1fr); }
   .news-list { grid-template-columns: minmax(0, 1fr); }
-  .hoop { max-width: 520px; }
+  .house { width: min(100%, 440px); justify-self: center; }
   .hero::before { background: radial-gradient(60% 40% at 50% 80%, var(--paper) 0%, transparent 100%); }
 }
 @media (max-width: 1000px) {
@@ -906,16 +962,33 @@ details.faq .answer { display: grid; gap: 12px; padding-bottom: 16px; color: var
   .games > .game { scroll-snap-align: start; }
   /* одна карточка «В планах» — обычным столбцом, не лентой */
   .games-planned { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; margin-inline: 0; padding: 0; scroll-snap-type: none; }
-  /* узор-пример на телефоне свёрнут в кнопку (site.js), чтобы игры были ближе */
-  .hoop.is-folded { display: none; }
+  .hero .wrap { gap: 24px; padding-block: 32px 16px; }
+  .hero-copy { gap: 16px; }
+  .hero .lead { font-size: var(--step-0); }
+  .hero .btn { padding: 8px 12px; line-height: 1.3; }
+  .hero .actions { gap: 8px; }
+  .house { max-width: 288px; gap: 4px; }
+  .hero + .band-wrap { padding-block: 4px; }
+  #games { scroll-margin-top: -16px; }
+  .hoop { gap: 12px; padding: 12px; }
+  .threads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .thread { min-height: 48px; justify-content: center; padding: 4px; gap: 4px; }
+  .hoop-note { gap: 4px; }
   .brand-tiles { grid-template-columns: minmax(0, 1fr); }
   .canvas { gap: 1px; }
+}
+@media (max-width: 359px) {
+  .thread { flex-direction: column; border-radius: var(--radius); }
+}
+@media (max-width: 380px) {
+  .hero .btn { width: 100%; }
 }
 /* На экране без курсора мелкие кнопки и ссылки тоже не меньше 48 px — цель касания по брендбуку */
 @media (pointer: coarse) {
   .nav a, .copy, .thread, .crumbs a { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .game-index a:is(:hover,:focus-visible,:active) img { transform: none; }
   .cell.pop::before, .cell.pop::after, .cell.miss, .cell.st.grow::before, .cell.st.grow::after { animation: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
@@ -933,10 +1006,8 @@ details.faq .answer { display: grid; gap: 12px; padding-bottom: 16px; color: var
 /* ---------- Путь к игре (tools/promo.py) ---------- */
 /* Главная: вышедшие игры — крупнее, в две колонки; игры в разработке — второй сеткой в три */
 @media (min-width: 901px) { .games-live { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.section-head + .games-sub { margin-top: 0; }
-/* низ карточки: кнопка RuStore, под ней — тихие ссылки */
-.game-get { margin-top: auto; padding-top: 8px; }
-.game-get + .game-links { margin-top: 0; }
+/* Сразу под названием игры — кнопка RuStore. */
+.game-get { display: flex; }
 .game-get .store-badge img { height: 48px; }
 /* QR-код у кнопки RuStore: только там, где страницу читают с большого экрана и мышью.
    Код всегда тёмный на белом, в обеих темах: иначе его не читают камеры (цвета — в tools/qr.py). */

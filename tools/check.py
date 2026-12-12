@@ -107,6 +107,29 @@ def llms_links():
     return errors
 
 
+def game_index(text, name):
+    """Значки должны вести к тем же играм, что и заголовки вышедших карточек, в том же порядке."""
+    nav = re.search(r'<nav class="game-index"[^>]*>(.*?)</nav>', text, re.S)
+    if not nav:
+        return [f"{name}: нет выбора игры по значку"]
+    links = re.findall(r'<a href="([^"]+)">', nav[1])
+    live = []
+    errors = []
+    for card in re.findall(r'<article class="game">(.*?)</article>', text, re.S):
+        if "status-live" not in card:
+            continue
+        link = re.search(r'<h3><a href="([^"]+)">', card)
+        if not link:
+            errors.append(f"{name}: в заголовке вышедшей игры нет ссылки")
+            continue
+        live.append(link[1])
+        if 'class="store-badge"' not in card.partition("<p>")[0]:
+            errors.append(f"{name}: у {link[1]} нет кнопки RuStore перед описанием")
+    if links != live or len(links) != nav[1].count("<img "):
+        errors.append(f"{name}: значки игр не совпадают с карточками вышедших игр")
+    return errors
+
+
 def main():
     errors, pages = [], sorted(SITE.rglob("*.html"))
     if not pages:
@@ -119,6 +142,8 @@ def main():
         text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
         url = "/" + page.relative_to(SITE).as_posix()
         name = page.relative_to(ROOT).as_posix()
+        if url in ("/index.html", "/en/index.html"):
+            errors += game_index(text, name)
         for tag in re.finditer(r"<(?:a|img|link|script)\b[^>]*>", text):
             t = tag.group(0)
             refs = [m.group(1) for m in re.finditer(r'\b(?:href|src)="([^"]*)"', t)]

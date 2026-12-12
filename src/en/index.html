@@ -22,25 +22,36 @@
       <div class="hero-copy">
         <p class="eyebrow">Mobile game studio</p>
         <h1 id="hero-title">A bright room for&nbsp;<em>good games</em></h1>
-        <p class="lead">In a Russian log house, the gornitsa was the clean, bright room where guests were welcomed. We make games like that for RuStore: calm, honest and clear from the very first minute.</p>
+        <p class="lead">The gornitsa was the room where guests gathered. Come in for a round of nardy, build a town or stitch a pattern. No account needed.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#games">Pick a game</a>
           <a class="btn btn-ghost" href="https://votchina.gornitsa.games/play/">Play Votchina</a>
         </div>
       </div>
 
-      <figure class="hoop" id="hoop" data-hoop aria-labelledby="hoop-caption">
+      <div class="house">
+        {{HOUSE}}
+        <button class="hoop-open" type="button" aria-haspopup="dialog" aria-controls="hoop" hidden>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18 14 3c2-2.5 5 0 3 2.5ZM15 5c-1-4-8-4-9 0s4 5 3 9-6 2-8 0"/></svg>
+          Try cross-stitch
+        </button>
+      </div>
+      <dialog class="hoop" id="hoop" aria-labelledby="hoop-title">
+        <div class="hoop-head">
+          <h2 id="hoop-title">Cross-stitch by numbers</h2>
+          <form method="dialog"><button class="btn btn-ghost">Close</button></form>
+        </div>
         <div class="canvas" role="group" aria-label="Color-by-number pattern"></div>
         <div class="threads" role="group" aria-label="Choose a thread">
           <button class="thread" type="button" data-thread="1" aria-pressed="true"><span class="swatch" style="--sw: var(--kumach)">1</span>Red</button>
           <button class="thread" type="button" data-thread="2" aria-pressed="false"><span class="swatch" style="--sw: var(--spruce)">2</span>Spruce</button>
           <button class="thread" type="button" data-thread="3" aria-pressed="false"><span class="swatch" style="--sw: var(--flax)">3</span>Flax</button>
         </div>
-        <figcaption class="hoop-note" id="hoop-caption">
+        <div class="hoop-note" role="status">
           <span data-note>Pick a thread and fill in the numbered cells.</span>
           <span>Left: <strong data-left>—</strong></span>
-        </figcaption>
-      </figure>
+        </div>
+      </dialog>
     </div>
   </section>
 
@@ -48,12 +59,13 @@
 
   <section class="section" id="games" aria-labelledby="games-title">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Games</p>
+      <div class="catalog-head">
         <h2 id="games-title">Our games</h2>
-        <p>Released games install on an Android phone from RuStore — free, with no sign-up. Votchina also plays right in the browser.</p>
+        <p>Free to download on Android from RuStore</p>
       </div>
-      <p class="eyebrow games-sub">Out on RuStore</p>
+      <nav class="game-index" aria-label="Explore games on RuStore">
+{{GAME_INDEX}}
+      </nav>
       <div class="games games-live">
         <!-- game:votchina — карточку собирает tools/games.py из store/site/ игры -->
         <article class="game">
