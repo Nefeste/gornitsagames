@@ -11,7 +11,7 @@
 
     python3 build.py && python3 tools/check.py
 """
-import datetime, html, json, pathlib, re, sys
+import datetime, hashlib, html, json, pathlib, re, sys
 import xml.dom.minidom
 import xml.etree.ElementTree as ET
 from urllib.parse import urljoin, urlsplit
@@ -130,6 +130,27 @@ def game_index(text, name):
     return errors
 
 
+def dispatcher_maps():
+    errors = []
+    archives = set()
+    for prefix in ("dispatcher", "en/dispatcher"):
+        page = SITE / prefix / "maps.html"
+        if f'href="/{prefix}/maps.html"' not in (page.parent / "index.html").read_text(encoding="utf-8"):
+            errors.append(f"{prefix}: со страницы игры нет перехода к картам")
+        body = page.read_text(encoding="utf-8")
+        links = re.findall(r'href="(/assets/maps/[^"/]+[.]zip)"', body)
+        if not links or "openstreetmap.org/copyright" not in body or "opendatacommons.org/licenses/odbl/1-0/" not in body:
+            errors.append(f"{prefix}: проверьте ссылки на карты, источник и лицензию")
+        for link in links:
+            archives.add(link)
+            path = target(link)
+            if not path or hashlib.sha256(path.read_bytes()).hexdigest() not in body:
+                errors.append(f"{prefix}: проверьте архив и SHA-256 {link}")
+    if len(archives) != 1:
+        errors.append("На обеих страницах карт должен быть один и тот же архив")
+    return errors
+
+
 def main():
     errors, pages = [], sorted(SITE.rglob("*.html"))
     if not pages:
@@ -180,7 +201,7 @@ def main():
     for lang in ("ru", "en"):
         errors += news.load(lang)[1]
     found, notes = search_meta(pages)
-    errors += found + llms_links() + partials.seller_errors()
+    errors += found + llms_links() + partials.seller_errors() + dispatcher_maps()
     for n in notes:
         print("Напоминание: " + n)
     for lang in ("ru", "en"):
@@ -204,7 +225,7 @@ def main():
             elif left < 60:
                 print(f"Напоминание: site/.well-known/security.txt действует ещё {left} дн. — продлите Expires на год")
     # QR-код (tools/qr.py): образец прочитан сканером 13.11.2026 — код не должен измениться незаметно
-    import hashlib, qr
+    import qr
     sample = "".join("".join(map(str, row)) for row in qr.matrix("https://gornitsa.games/go/nardy"))
     if hashlib.sha256(sample.encode()).hexdigest()[:16] != "75bbabe2431718a9":
         errors.append("tools/qr.py: код для /go/nardy не совпал с образцом — проверьте его сканером и обновите образец в tools/check.py")

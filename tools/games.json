@@ -31,6 +31,14 @@
         "en": [{"text": "Why this game", "url": "/en/news.html#2026-10-04-bukvitsa"}]
       }
     },
-    {"slug": "dispatcher", "repo": "Nefeste/dispatcher"}
+    {
+      "slug": "dispatcher",
+      "repo": "Nefeste/dispatcher",
+      "private": true,
+      "meta": {
+        "ru": [{"text": "Карты Нижнего Новгорода", "url": "/dispatcher/maps.html"}],
+        "en": [{"text": "Maps of Nizhny Novgorod", "url": "/en/dispatcher/maps.html"}]
+      }
+    }
   ]
 }
