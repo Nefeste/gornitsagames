@@ -85,7 +85,7 @@
   а карточку «В планах» убирают.
 - Игра без `store/site/page.ru.md` не трогается; игра с ошибками в папке пропускается, причина —
   в описании PR. Без `page.en.md` английская страница не меняется.
-- Закрытые `nardy`, `votchina`, `skazy`, `durak` и `bukvitsa` (`"private": true` в `tools/games.json`) workflow читает
+- Игры `nardy`, `votchina`, `skazy`, `durak`, `bukvitsa` и `dispatcher` (`"private": true` в `tools/games.json`) workflow читает
   токеном из секрета `GAMES_READ_TOKEN`: fine-grained, только чтение содержимого (Contents: Read)
   этих репозиториев, действует до 28.09.2027. Права и срок меняет владелец: github.com → Settings →
   Developer settings → Fine-grained tokens → токен → Repository access — добавить репозиторий (так
@@ -139,3 +139,15 @@ python3 tools/games.py --check ../skazy    # только проверить sto
   `src/votchina/privacy.html`. Онлайн-сервер, веб-версия (`/play/`) и ссылки на ход (`/g/`) с 27 сентября
   2026 года работают на https://votchina.gornitsa.games (раздел ниже); старый адрес на Cloudflare
   отключён, копия базы там удалена.
+
+## Карты «Диспетчера 03»
+
+Переход со страницы игры задаёт `meta` в `tools/games.json`. Сами страницы
+`src/dispatcher/maps.html` и `src/en/dispatcher/maps.html` собирает `build.py`.
+Архив из `site/assets/maps/` остаётся доступен без GitHub и при пропуске игры ночной сборкой.
+Не кладите его в `site/assets/games/`, там сборщик удаляет неиспользуемые файлы.
+
+При изменении карт добавьте архив с новым именем, сохраните предыдущий файл для старых ссылок.
+Обновите обе страницы, размер, SHA-256 и `site/sitemap.xml`. Проверьте `python3 build.py`,
+`python3 tools/check.py` и скачивание без авторизации. После распаковки выполните
+`sha256sum -c SHA256SUMS` и следуйте README архива. Адрес страницы остаётся прежним.
