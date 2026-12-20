@@ -194,7 +194,7 @@
   },
   "dispatcher": {
     "repo": "Nefeste/dispatcher",
-    "commit": "31785a4125862daad5fdb323e583847bb244d5dd",
+    "commit": "ea0b7aab55d392accf099ea474c40f8396d43cda",
     "images": {
       "dispatcher-01-call-full.webp": "px295cbb4a3353af57:shot-portrait-full:0",
       "dispatcher-01-call.webp": "px295cbb4a3353af57:shot-portrait:0",
