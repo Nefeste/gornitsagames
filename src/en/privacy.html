@@ -17,7 +17,7 @@
       <p class="eyebrow">Document</p>
       <h1>Privacy policy</h1>
       <p>How Gornitsa’s games and website handle your data. We collect only what a game can’t work without, and we don’t sell data to third parties.</p>
-      <p class="meta">Version of December 11, 2026. The Russian version is the authoritative one.</p>
+      <p class="meta">Version of December 21, 2026. The Russian version is the authoritative one.</p>
     </header>
 
     <article class="doc-body">
@@ -215,26 +215,32 @@
       <p><strong>Online play is from the age of 14.</strong> A profile on the server (nickname, tag, device key) is created only after you confirm “Мне есть 14 лет” (“I am 14 or older”) in the game. The confirmation stays on your phone and is not sent to us; we don’t ask for your age or date of birth. Without it, the whole offline game is open — against the bot and two players on one phone.</p>
 
       <h2 id="uzory">7. Uzory</h2>
-      <p>Uzory is a colour-by-number game with no ads and no registration: it is free, and the Узоры+ (Uzory+) subscription opens more pictures. The game has no analytics, no ad networks, no third-party tracking and no profile on a server. The game is being prepared for release in RuStore; this section already applies to the closed-test versions.</p>
+      <p>Uzory is a free colour-by-number game with no ads or registration. A subscription to Узоры+ (Uzory+) unlocks more pictures. Frames and walls are separate purchases. The game has no server profile, ad networks or third-party tracking.</p>
 
       <h3>What stays on your phone</h3>
-      <p>Your works (which cells you stitched and in what order), settings, downloaded pictures and previews are kept on your phone. If Android backup is turned on, all of the game’s data on the phone — works, settings, downloaded pictures, the error log — also goes into your Android backup in your Google account — that is done by Android and kept by Google, not by us, and we have no access to it — and comes back when you install the game again or move your data to a new phone with Android’s own tools.</p>
-      <p>Сохранить работы в файл (Save works to a file) packs your works into a file and hands it to the system Share menu — the file goes only where you send it yourself. Загрузить из файла (Load from a file) reads only the file you choose.</p>
+      <p>Your phone stores your work and stitch history, custom patterns, settings, downloaded packs and previews. When you choose a photo for a custom pattern, the game processes it on your phone and saves the pattern. The studio never receives the original photo.</p>
+      <p>Сохранить работы в файл (Save works to a file) sends your work and custom patterns to the system Share menu. You choose where the file goes. It contains no purchase data or device marker. Загрузить из файла (Load from a file) reads the file you select.</p>
+
+      <h3>Android backup and transfer</h3>
+      <p>If you turn on backup, Android can save your game data in your Google Account and restore it when you reinstall the game. Android can also transfer data to another device. The studio does not receive or have access to your backup.</p>
+      <p>Starting with version 1.1.40, Android backup and transfer include your work folder with custom patterns and the game database. The database contains settings, calendar history, counters, the error log, a device marker and the last purchase information received from the store. Android excludes downloaded packs, previews and RuStore Pay service files. You can download the packs again. Older backups may also contain downloaded packs and service files.</p>
+      <p>To recognise the same phone, the game calculates a hash of the Android ID on the device and stores the hash as a marker in the game database. The game never saves the ID itself and sends neither the ID nor the marker to the studio or the store.</p>
+      <p>When the marker matches, the game can use saved purchase information offline on the same phone. On another phone, the game deletes saved purchase information before using it. It does the same if the marker is missing or damaged, including when you first update from 1.0.1. You need an internet connection for RuStore to check your purchases again. You do not need to pay again.</p>
 
       <h3>New pictures and anonymous counters</h3>
       <p>Once a day, if there is an internet connection, the game asks our server (gornitsa.games, Russia) for the list of new pictures. The request carries only: the game version, the store it was installed from, the week of installation (the date of its Monday), how many days have passed since installation (after the first week, as a range), whether a subscription is active, and how many pictures were finished and minutes stitched on the previous day of play (as ranges). The request contains no installation number, advertising ID or phone model: it can’t be linked to a person. For these requests the server keeps a separate log without IP addresses, rolls it up into totals once a day and keeps the lines themselves for no longer than seven days; picture downloads are not logged. While delivery of new pictures is being set up on the server, these requests end up in the website server’s general log — with the IP address, for no longer than 30 days (see section 13).</p>
 
-      <h3>The Uzory+ subscription</h3>
-      <p>Payment and renewal of the subscription are handled by RuStore through RuStore Pay. The game receives from RuStore only whether the subscription is active and until what date, and passes RuStore no email or identifiers. We never see or store card or payment details. RuStore Pay itself sends RuStore the details needed for payment and technical details of how payment works, under RuStore’s rules; we don’t receive them.</p>
+      <h3>Subscriptions and decorations</h3>
+      <p>RuStore handles purchases and subscription renewals through RuStore Pay. The game learns whether the subscription is active, when it expires and which decorations you own. The studio does not see card or payment details. RuStore Pay sends payment and technical information directly to RuStore under its own rules. The studio does not receive it.</p>
 
       <h3>Problem reports</h3>
-      <p>Настройки (Settings) → Сообщить об ошибке (Report a problem) puts together a report: the game and Android versions, how many times the game was opened and how many times it was cut short, how many pictures are finished, and the log of recent errors (all of this is kept on your phone and in its Android backup, if backup is turned on). You see the whole text before sending; the report leaves only when you send it yourself by email or through Share. Emails are kept for a year and then deleted.</p>
+      <p>Choose Сообщить об ошибке (Report a problem) in Настройки (Settings). The report includes the game and Android versions, numbers of launches and interrupted sessions, finished picture count and recent errors. It excludes the device marker. You can see the full report and choose whether to send it by email or through Share. Emails are kept for a year and then deleted.</p>
 
       <h3>Permissions</h3>
       <p>Internet and network state (new pictures), vibration (stitch feedback) and audio settings (music). The game asks for no other permissions.</p>
 
       <h3>What the game does not collect</h3>
-      <p>Advertising ID, location, contacts, photos or files (other than the works file you choose), camera or microphone, or information about other apps.</p>
+      <p>The game does not collect your advertising ID, location, contacts or information about other apps. It has no access to your camera or microphone. It reads only the photos and files you choose to open.</p>
 
       <h3>Deleting your data</h3>
       <p>Uninstall the game or clear its data in Android settings. We hold no data about you: the counters aren’t linked to anyone, and we will delete a problem report email at your request. Your Android backup in your Google account is managed by you and Google — in the backup settings of your phone and account; we cannot delete it.</p>
